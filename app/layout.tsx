@@ -3,7 +3,7 @@ import React from "react";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "PinjamLab – Peminjaman Ruang & Laboratorium",
+  title: "BookLab – Peminjaman Ruang & Laboratorium",
   description:
     "Sistem digital pengajuan peminjaman ruang kelas, laboratorium, dan aula sekolah.",
 };

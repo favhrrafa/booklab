@@ -1,6 +1,6 @@
-# PinjamLab – Aplikasi Peminjaman Ruang & Laboratorium
+# BookLab – Aplikasi Peminjaman Ruang & Laboratorium
 
-**Situs tayang:** `https://pinjamlab.vercel.app` *(ganti dengan URL Vercel Anda setelah deploy)*
+**Situs tayang:** `https://booklab.vercel.app` *(ganti dengan URL Vercel Anda setelah deploy)*
 
 Sistem digital pengajuan peminjaman ruang kelas, laboratorium, dan aula sekolah. Peminjam dapat mengajukan permohonan, mendapat nomor ID, dan memantau status persetujuan. Admin sarana-prasarana mengelola permohonan dan data ruang melalui dashboard yang dilindungi sesi.
 
@@ -12,8 +12,8 @@ Sistem digital pengajuan peminjaman ruang kelas, laboratorium, dan aula sekolah.
 
 ```bash
 # 1. Clone repositori
-git clone <URL_REPO> pinjamlab
-cd pinjamlab
+git clone <URL_REPO> booklab
+cd booklab
 
 # 2. Instal dependensi
 npm install

@@ -1,7 +1,8 @@
 // Halaman /login – Server Component pembungkus form login admin.
 
 import FormLogin from "./FormLogin";
-import { Shield, DoorOpen } from "lucide-react";
+import { Shield } from "lucide-react";
+import Image from "next/image";
 
 export default function LoginPage() {
   return (
@@ -9,8 +10,13 @@ export default function LoginPage() {
       <div className="w-full max-w-sm">
         {/* Logo */}
         <div className="text-center mb-8">
-          <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-teal-500 to-emerald-600 flex items-center justify-center mx-auto mb-4 shadow-md shadow-teal-600/20">
-            <DoorOpen size={26} className="text-white" aria-hidden />
+          <div className="flex items-center justify-center mx-auto mb-4">
+            <Image
+              src="/img/icon_booklab.png"
+              alt="BookLab"
+              width={64}
+              height={64}
+            />
           </div>
           <h1 className="text-xl font-bold text-slate-900">
             Masuk sebagai Admin

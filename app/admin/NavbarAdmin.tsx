@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import Image from "next/image";
 import { DoorOpen, LayoutGrid, LogOut, Shield } from "lucide-react";
 
 interface Props {
@@ -58,12 +59,15 @@ export default function NavbarAdmin({ logoutAction }: Props) {
         <div className="max-w-7xl mx-auto px-6 h-14 flex items-center justify-between gap-4">
           {/* Brand + nav */}
           <div className="flex items-center gap-5">
-            <Link href="/admin" className="flex items-center gap-2.5 group">
-              <span className="w-8 h-8 rounded-xl bg-gradient-to-br from-teal-500 to-emerald-600 flex items-center justify-center text-white shadow-sm">
-                <Shield size={14} aria-hidden />
-              </span>
-              <span className="text-sm font-semibold text-slate-900 group-hover:text-teal-700 transition-colors">
-                Pinjam<span className="text-teal-600">Lab</span>
+            <Link href="/admin" className="flex items-center gap-0.5 group">
+              <Image
+                src="/img/icon_booklab.png"
+                alt="BookLab"
+                width={40}
+                height={40}
+              />
+              <span className="text-sm font-extrabold text-slate-900 group-hover:text-teal-700 transition-colors">
+                Book<span className="text-teal-600">Lab</span>
                 <span className="ml-1.5 text-slate-400 font-normal">Admin</span>
               </span>
             </Link>

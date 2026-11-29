@@ -18,5 +18,5 @@ export async function loginAdmin(
 
 export async function logoutAdmin(): Promise<void> {
   await hapusSesiCookie();
-  redirect("/login");
+  redirect("/");
 }

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import Image from "next/image";
 import { DoorOpen, ClipboardList, CalendarPlus, Search, Home } from "lucide-react";
 
 const tautan = [
@@ -56,12 +57,15 @@ export default function Navbar() {
           {/* Brand */}
           <Link
             href="/"
-            className="font-bold text-lg tracking-tight text-slate-900 flex items-center gap-2.5 flex-shrink-0"
+            className="font-extrabold text-lg tracking-tight text-slate-900 flex items-center gap-0.5 flex-shrink-0"
           >
-            <span className="w-8 h-8 rounded-xl bg-gradient-to-br from-teal-500 to-emerald-600 flex items-center justify-center text-white shadow-sm">
-              <DoorOpen size={16} strokeWidth={2.5} aria-hidden />
-            </span>
-            <span>Pinjam<span className="text-teal-600">Lab</span></span>
+            <Image
+              src="/img/icon_booklab.png"
+              alt="BookLab"
+              width={40}
+              height={40}
+            />
+            <span>Book<span className="text-teal-600">Lab</span></span>
           </Link>
 
           {/* Desktop nav */}
