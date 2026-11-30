@@ -1,8 +1,11 @@
 // Layout admin – lapisan 2 RBAC, verifikasi cookie sesi sebelum render
+// instant = false: halaman ini tidak di-prerender (bergantung pada cookies)
 
 import { requireAdminOrRedirect } from "@/lib/session";
 import { logoutAdmin } from "@/app/(publik)/login/actions";
 import NavbarAdmin from "./NavbarAdmin";
+
+export const instant = false;
 
 export default async function AdminLayout({
   children,

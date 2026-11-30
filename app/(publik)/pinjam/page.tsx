@@ -1,15 +1,14 @@
-// Halaman /pinjam – Server Component pembungkus form.
+// Halaman /pinjam – prerendered statis.
+// searchParams (ruang_id) dibaca di client oleh FormPinjam via useSearchParams,
+// sehingga page ini tidak perlu searchParams dan bisa di-cache sepenuhnya.
 
 import { getRuangAktif } from "@/lib/db";
 import FormPinjam from "./FormPinjam";
 import { kartu } from "@/lib/ui";
+import { Suspense } from "react";
+import Loading from "./loading";
 
-interface PageProps {
-  searchParams: Promise<{ ruang_id?: string }>;
-}
-
-export default async function PinjamPage({ searchParams }: PageProps) {
-  const { ruang_id } = await searchParams;
+export default async function PinjamPage() {
   const ruangList = await getRuangAktif();
 
   return (
@@ -25,7 +24,10 @@ export default async function PinjamPage({ searchParams }: PageProps) {
       </div>
 
       <div className={`${kartu} p-6 sm:p-8`}>
-        <FormPinjam ruangList={ruangList} ruangIdAwal={ruang_id} />
+        {/* Suspense wajib karena FormPinjam menggunakan useSearchParams */}
+        <Suspense fallback={<Loading />}>
+          <FormPinjam ruangList={ruangList} />
+        </Suspense>
       </div>
     </div>
   );

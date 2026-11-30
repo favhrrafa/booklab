@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
+import { useSearchParams } from "next/navigation";
 import { ajukanPeminjaman } from "./actions";
 import type { FormState } from "@/lib/types";
 import { Ruang } from "@/lib/types";
@@ -13,7 +14,6 @@ import { kelasInput, labelField, pesanError, petunjukField, alert, tombol } from
 
 interface FormPinjamProps {
   ruangList: Ruang[];
-  ruangIdAwal?: string;
 }
 
 // Definisi lokal — tidak diimpor dari "use server"
@@ -22,10 +22,15 @@ const EMPTY_VALUES: FormState["values"] = {
   jumlah_orang: "", peminjam: "", keperluan: "",
 };
 
-export default function FormPinjam({ ruangList, ruangIdAwal }: FormPinjamProps) {
+export default function FormPinjam({ ruangList }: FormPinjamProps) {
+  // Baca ruang_id dari URL di client — agar page.tsx tidak perlu searchParams
+  // dan halaman bisa di-prerender secara statis
+  const searchParams = useSearchParams();
+  const ruangIdAwal = searchParams.get("ruang_id") ?? "";
+
   const INITIAL: FormState = {
     errors: {},
-    values: { ...EMPTY_VALUES, ruang_id: ruangIdAwal ?? "" },
+    values: { ...EMPTY_VALUES, ruang_id: ruangIdAwal },
   };
 
   const [state, formAction, isPending] = useActionState(ajukanPeminjaman, INITIAL);

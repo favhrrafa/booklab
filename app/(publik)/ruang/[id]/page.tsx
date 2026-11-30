@@ -1,30 +1,16 @@
 // Halaman /ruang/[id] – detail ruang dan jadwal disetujui
-// Privasi: tidak menampilkan nama peminjam
+// Privasi: tidak menampilkan nama peminjam.
+// new Date() dipindah ke JadwalRuang (client) agar halaman bisa di-prerender.
 
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { getRuangById, getPeminjamanDisetujuiByRuang } from "@/lib/db";
 import BadgeJenis from "@/components/BadgeJenis";
+import JadwalRuang from "./JadwalRuang";
 import {
-  MapPin,
-  Users,
-  CheckCircle2,
-  XCircle,
-  CalendarDays,
-  Clock,
-  ChevronRight,
-  CalendarPlus,
+  MapPin, Users, CheckCircle2, XCircle, ChevronRight, CalendarPlus,
 } from "lucide-react";
 import { kartu } from "@/lib/ui";
-
-function formatTanggal(tgl: string): string {
-  return new Date(tgl + "T00:00:00").toLocaleDateString("id-ID", {
-    weekday: "long",
-    year: "numeric",
-    month: "long",
-    day: "numeric",
-  });
-}
 
 interface PageProps {
   params: Promise<{ id: string }>;
@@ -42,8 +28,6 @@ export default async function DetailRuangPage({ params }: PageProps) {
     getPeminjamanDisetujuiByRuang(id),
   ]);
   if (!ruang) notFound();
-  const hariIni = new Date().toISOString().slice(0, 10);
-  const jadwalMendatang = jadwal.filter((j) => j.tanggal >= hariIni);
 
   return (
     <div className="max-w-5xl mx-auto px-6 py-10">
@@ -77,23 +61,15 @@ export default async function DetailRuangPage({ params }: PageProps) {
               <div className="flex items-start gap-3">
                 <MapPin size={15} className="text-slate-400 mt-0.5 flex-shrink-0" aria-hidden />
                 <div>
-                  <dt className="text-xs text-slate-400 uppercase tracking-wide font-medium">
-                    Lokasi
-                  </dt>
-                  <dd className="text-slate-700 font-medium mt-0.5">
-                    {ruang.lokasi}
-                  </dd>
+                  <dt className="text-xs text-slate-400 uppercase tracking-wide font-medium">Lokasi</dt>
+                  <dd className="text-slate-700 font-medium mt-0.5">{ruang.lokasi}</dd>
                 </div>
               </div>
               <div className="flex items-start gap-3">
                 <Users size={15} className="text-slate-400 mt-0.5 flex-shrink-0" aria-hidden />
                 <div>
-                  <dt className="text-xs text-slate-400 uppercase tracking-wide font-medium">
-                    Kapasitas
-                  </dt>
-                  <dd className="text-slate-700 font-medium mt-0.5">
-                    {ruang.kapasitas} orang
-                  </dd>
+                  <dt className="text-xs text-slate-400 uppercase tracking-wide font-medium">Kapasitas</dt>
+                  <dd className="text-slate-700 font-medium mt-0.5">{ruang.kapasitas} orang</dd>
                 </div>
               </div>
               <div className="flex items-start gap-3">
@@ -103,12 +79,8 @@ export default async function DetailRuangPage({ params }: PageProps) {
                   <XCircle size={15} className="text-slate-400 mt-0.5 flex-shrink-0" aria-hidden />
                 )}
                 <div>
-                  <dt className="text-xs text-slate-400 uppercase tracking-wide font-medium">
-                    Status
-                  </dt>
-                  <dd
-                    className={`font-medium mt-0.5 text-sm ${ruang.aktif ? "text-emerald-600" : "text-slate-500"}`}
-                  >
+                  <dt className="text-xs text-slate-400 uppercase tracking-wide font-medium">Status</dt>
+                  <dd className={`font-medium mt-0.5 text-sm ${ruang.aktif ? "text-emerald-600" : "text-slate-500"}`}>
                     {ruang.aktif ? "Aktif" : "Nonaktif"}
                   </dd>
                 </div>
@@ -133,70 +105,9 @@ export default async function DetailRuangPage({ params }: PageProps) {
           </div>
         </div>
 
-        {/* ─── Jadwal disetujui ─── */}
+        {/* ─── Jadwal disetujui (filter tanggal di client) ─── */}
         <div className="md:col-span-2">
-          <div className={`${kartu} p-6`}>
-            <div className="flex items-center gap-2 mb-1">
-              <CalendarDays size={16} className="text-teal-600" aria-hidden />
-              <h2 className="text-base font-semibold text-slate-800">
-                Jadwal Peminjaman Disetujui
-              </h2>
-            </div>
-            <p className="text-xs text-slate-400 mb-5">
-              Nama peminjam tidak ditampilkan untuk menjaga privasi.
-            </p>
-
-            {jadwalMendatang.length === 0 ? (
-              <div className="text-center py-12 text-slate-400">
-                <CalendarDays size={36} className="mx-auto mb-3 opacity-30" aria-hidden />
-                <p className="text-sm">
-                  Belum ada jadwal yang disetujui untuk ruang ini.
-                </p>
-              </div>
-            ) : (
-              <div className="overflow-x-auto">
-                <table className="w-full text-sm">
-                  <thead>
-                    <tr className="border-b border-slate-100">
-                      <th className="pb-3 text-left text-xs text-slate-400 font-medium uppercase tracking-wide pr-4">
-                        Tanggal
-                      </th>
-                      <th className="pb-3 text-left text-xs text-slate-400 font-medium uppercase tracking-wide pr-4">
-                        <span className="inline-flex items-center gap-1">
-                          <Clock size={11} aria-hidden />
-                          Mulai
-                        </span>
-                      </th>
-                      <th className="pb-3 text-left text-xs text-slate-400 font-medium uppercase tracking-wide">
-                        <span className="inline-flex items-center gap-1">
-                          <Clock size={11} aria-hidden />
-                          Selesai
-                        </span>
-                      </th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-slate-50">
-                    {jadwalMendatang.map((j) => (
-                      <tr
-                        key={j.id}
-                        className="hover:bg-teal-50/40 transition-colors"
-                      >
-                        <td className="py-3 pr-4 text-slate-700">
-                          {formatTanggal(j.tanggal)}
-                        </td>
-                        <td className="py-3 pr-4 font-mono text-slate-700">
-                          {j.mulai}
-                        </td>
-                        <td className="py-3 font-mono text-slate-700">
-                          {j.selesai}
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            )}
-          </div>
+          <JadwalRuang jadwal={jadwal} />
         </div>
       </div>
     </div>
