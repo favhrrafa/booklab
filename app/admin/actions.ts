@@ -2,7 +2,7 @@
 
 import { requireAdmin } from "@/lib/session";
 import { getPeminjamanById, updateStatusPeminjaman, cekBentrok } from "@/lib/db";
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 import type { AdminActionState } from "@/lib/types";
 
 export async function setujuiPeminjaman(
@@ -24,9 +24,9 @@ export async function setujuiPeminjaman(
   }
 
   await updateStatusPeminjaman(id, "disetujui");
+  // Invalidasi cache jadwal publik (tag 'jadwal' mencakup semua fungsi jadwal)
+  updateTag("jadwal");
   revalidatePath("/admin");
-  revalidatePath("/peminjaman");
-  revalidatePath(`/ruang/${data.ruang_id}`);
 
   return { sukses: "Peminjaman berhasil disetujui." };
 }

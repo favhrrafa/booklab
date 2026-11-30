@@ -2,7 +2,7 @@
 
 import { requireAdmin } from "@/lib/session";
 import { insertRuang, toggleAktifRuang, deleteRuang } from "@/lib/db";
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 import type { JenisRuang, RuangFormState, HapusState } from "@/lib/types";
 
 const JENIS_VALID: JenisRuang[] = ["lab", "kelas", "aula"];
@@ -43,9 +43,8 @@ export async function tambahRuang(
     return { errors: { umum: "Terjadi kesalahan. Silakan coba lagi." }, values };
   }
 
+  updateTag("ruang");
   revalidatePath("/admin/ruang");
-  revalidatePath("/ruang");
-  revalidatePath("/");
 
   return {
     errors: {},
@@ -59,9 +58,8 @@ export async function toggleAktif(formData: FormData): Promise<void> {
   const id = parseInt((formData.get("ruang_id") as string) ?? "", 10);
   if (!isNaN(id)) {
     await toggleAktifRuang(id);
+    updateTag("ruang");
     revalidatePath("/admin/ruang");
-    revalidatePath("/ruang");
-    revalidatePath("/");
   }
 }
 
@@ -80,9 +78,8 @@ export async function hapusRuang(
   if (hasil === "not_found")
     return { error: "Ruang tidak ditemukan." };
 
+  updateTag("ruang");
   revalidatePath("/admin/ruang");
-  revalidatePath("/ruang");
-  revalidatePath("/");
 
   return { sukses: "Ruang berhasil dihapus." };
 }

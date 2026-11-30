@@ -5,6 +5,7 @@
 import { supabase } from "./supabase";
 import { supabaseAdmin } from "./supabase-admin";
 import { Ruang, Peminjaman, JenisRuang, StatusPeminjaman } from "./types";
+import { cacheTag } from "next/cache";
 
 // ─────────────────────────────────────────────
 // RUANG
@@ -22,6 +23,8 @@ export async function getAllRuang(): Promise<Ruang[]> {
 
 /** Ambil semua ruang aktif (publik — anon key, hanya SELECT) */
 export async function getRuangAktif(): Promise<Ruang[]> {
+  "use cache";
+  cacheTag("ruang");
   const { data, error } = await supabase
     .from("ruang")
     .select("*")
@@ -33,6 +36,8 @@ export async function getRuangAktif(): Promise<Ruang[]> {
 
 /** Ambil satu ruang berdasarkan id (publik) */
 export async function getRuangById(id: number): Promise<Ruang | null> {
+  "use cache";
+  cacheTag("ruang", `ruang-${id}`);
   const { data, error } = await supabase
     .from("ruang")
     .select("*")
@@ -152,6 +157,8 @@ export async function getPeminjamanDisetujui(): Promise<Peminjaman[]> {
 export async function getPeminjamanDisetujuiByRuang(
   ruangId: number
 ): Promise<Peminjaman[]> {
+  "use cache";
+  cacheTag("jadwal", `jadwal-ruang-${ruangId}`);
   const { data, error } = await supabaseAdmin
     .from("peminjaman")
     .select("id, ruang_id, tanggal, mulai, selesai")
@@ -287,6 +294,8 @@ export async function getAllPeminjamanDenganRuang(
 export async function getPeminjamanDisetujuiDenganRuang(): Promise<
   Array<Pick<Peminjaman, "id" | "ruang_id" | "tanggal" | "mulai" | "selesai"> & { nama_ruang: string }>
 > {
+  "use cache";
+  cacheTag("jadwal");
   const { data, error } = await supabaseAdmin
     .from("peminjaman")
     .select("id, ruang_id, tanggal, mulai, selesai, ruang(nama)")

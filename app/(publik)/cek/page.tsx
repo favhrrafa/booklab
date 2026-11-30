@@ -5,8 +5,6 @@ import FormCek from "./FormCek";
 import Link from "next/link";
 import { kartu } from "@/lib/ui";
 
-export const dynamic = "force-dynamic";
-
 export default function CekPage() {
   return (
     <div className="max-w-lg mx-auto px-6 py-10">
