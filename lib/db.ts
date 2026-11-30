@@ -62,41 +62,29 @@ export async function insertRuang(
   return inserted as Ruang;
 }
 
-/** Toggle status aktif/nonaktif ruang (admin — service_role) */
+/** Toggle status aktif/nonaktif ruang (admin — service_role)
+ *  Menggunakan Postgres function untuk satu round-trip saja.
+ */
 export async function toggleAktifRuang(id: number): Promise<boolean> {
-  // Baca status saat ini terlebih dahulu
-  const { data: ruang, error: readErr } = await supabaseAdmin
-    .from("ruang")
-    .select("aktif")
-    .eq("id", id)
-    .single();
-  if (readErr || !ruang) return false;
-
-  const { error } = await supabaseAdmin
-    .from("ruang")
-    .update({ aktif: !ruang.aktif })
-    .eq("id", id);
-  if (error) throw new Error(`toggleAktifRuang: ${error.message}`);
+  const { error } = await supabaseAdmin.rpc("toggle_ruang_aktif", { ruang_id: id });
+  if (error) {
+    // PGRST116 = row not found (function mengembalikan 0 rows)
+    if (error.code === "PGRST116") return false;
+    throw new Error(`toggleAktifRuang: ${error.message}`);
+  }
   return true;
 }
 
 /** Hapus ruang (admin — service_role)
  *  Mengembalikan "ok" | "has_bookings" | "not_found"
+ *  Guard cek peminjaman dihapus — FK ON DELETE RESTRICT di DB sudah cukup.
  */
 export async function deleteRuang(
   id: number
 ): Promise<"ok" | "has_bookings" | "not_found"> {
-  // Cek apakah ruang punya riwayat peminjaman
-  const { count, error: cekErr } = await supabaseAdmin
-    .from("peminjaman")
-    .select("id", { count: "exact", head: true })
-    .eq("ruang_id", id);
-  if (cekErr) throw new Error(`deleteRuang (cek): ${cekErr.message}`);
-  if ((count ?? 0) > 0) return "has_bookings";
-
   const { error } = await supabaseAdmin.from("ruang").delete().eq("id", id);
   if (error) {
-    // FK RESTRICT dari DB sebagai fallback (kode 23503)
+    // FK RESTRICT: ruang punya riwayat peminjaman (kode 23503)
     if (error.code === "23503") return "has_bookings";
     if (error.code === "PGRST116") return "not_found";
     throw new Error(`deleteRuang: ${error.message}`);
@@ -240,7 +228,10 @@ export async function updateStatusPeminjaman(
 
 export type PeminjamanDenganRuang = Peminjaman & { nama_ruang: string };
 
-/** Statistik ringkasan untuk dashboard admin */
+/** Statistik ringkasan untuk dashboard admin
+ *  Menggunakan count-only queries (HEAD request ke Supabase) agar tidak
+ *  menarik semua baris hanya untuk dihitung di JS.
+ */
 export async function getStatistikAdmin(): Promise<{
   totalRuang: number;
   ruangAktif: number;
@@ -249,24 +240,29 @@ export async function getStatistikAdmin(): Promise<{
   disetujui: number;
   ditolak: number;
 }> {
-  const [ruangRes, peminjamanRes] = await Promise.all([
-    supabaseAdmin.from("ruang").select("aktif"),
-    supabaseAdmin.from("peminjaman").select("status"),
-  ]);
-  if (ruangRes.error) throw new Error(`getStatistik ruang: ${ruangRes.error.message}`);
-  if (peminjamanRes.error) throw new Error(`getStatistik peminjaman: ${peminjamanRes.error.message}`);
+  const [totalRuangRes, ruangAktifRes, menungguRes, disetujuiRes, ditolakRes] =
+    await Promise.all([
+      supabaseAdmin.from("ruang").select("*", { count: "exact", head: true }),
+      supabaseAdmin.from("ruang").select("*", { count: "exact", head: true }).eq("aktif", true),
+      supabaseAdmin.from("peminjaman").select("*", { count: "exact", head: true }).eq("status", "menunggu"),
+      supabaseAdmin.from("peminjaman").select("*", { count: "exact", head: true }).eq("status", "disetujui"),
+      supabaseAdmin.from("peminjaman").select("*", { count: "exact", head: true }).eq("status", "ditolak"),
+    ]);
 
-  const ruangData = ruangRes.data as { aktif: boolean }[];
-  const peminjamanData = peminjamanRes.data as { status: string }[];
+  if (totalRuangRes.error)   throw new Error(`getStatistik totalRuang: ${totalRuangRes.error.message}`);
+  if (ruangAktifRes.error)   throw new Error(`getStatistik ruangAktif: ${ruangAktifRes.error.message}`);
+  if (menungguRes.error)     throw new Error(`getStatistik menunggu: ${menungguRes.error.message}`);
+  if (disetujuiRes.error)    throw new Error(`getStatistik disetujui: ${disetujuiRes.error.message}`);
+  if (ditolakRes.error)      throw new Error(`getStatistik ditolak: ${ditolakRes.error.message}`);
 
-  return {
-    totalRuang:      ruangData.length,
-    ruangAktif:      ruangData.filter((r) => r.aktif).length,
-    totalPeminjaman: peminjamanData.length,
-    menunggu:        peminjamanData.filter((p) => p.status === "menunggu").length,
-    disetujui:       peminjamanData.filter((p) => p.status === "disetujui").length,
-    ditolak:         peminjamanData.filter((p) => p.status === "ditolak").length,
-  };
+  const totalRuang      = totalRuangRes.count  ?? 0;
+  const ruangAktif      = ruangAktifRes.count  ?? 0;
+  const menunggu        = menungguRes.count     ?? 0;
+  const disetujui       = disetujuiRes.count    ?? 0;
+  const ditolak         = ditolakRes.count      ?? 0;
+  const totalPeminjaman = menunggu + disetujui + ditolak;
+
+  return { totalRuang, ruangAktif, totalPeminjaman, menunggu, disetujui, ditolak };
 }
 
 export async function getAllPeminjamanDenganRuang(

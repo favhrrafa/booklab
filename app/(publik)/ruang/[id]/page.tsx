@@ -36,10 +36,12 @@ export default async function DetailRuangPage({ params }: PageProps) {
   const id = parseInt(idStr, 10);
   if (isNaN(id) || id <= 0) notFound();
 
-  const ruang = await getRuangById(id);
+  // Kedua query independen — jalankan paralel untuk hemat satu round-trip
+  const [ruang, jadwal] = await Promise.all([
+    getRuangById(id),
+    getPeminjamanDisetujuiByRuang(id),
+  ]);
   if (!ruang) notFound();
-
-  const jadwal = await getPeminjamanDisetujuiByRuang(ruang.id);
   const hariIni = new Date().toISOString().slice(0, 10);
   const jadwalMendatang = jadwal.filter((j) => j.tanggal >= hariIni);
 

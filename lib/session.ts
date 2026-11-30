@@ -16,16 +16,26 @@ function getSecret(): string {
   return secret;
 }
 
-// Buat HMAC-SHA256 dari payload string menggunakan Web Crypto API
-async function buatSignature(payload: string): Promise<string> {
+// Cache CryptoKey di module-level — importKey hanya dipanggil sekali per proses
+let _cachedKey: CryptoKey | null = null;
+
+async function getHmacKey(): Promise<CryptoKey> {
+  if (_cachedKey) return _cachedKey;
   const encoder = new TextEncoder();
-  const key = await crypto.subtle.importKey(
+  _cachedKey = await crypto.subtle.importKey(
     "raw",
     encoder.encode(getSecret()),
     { name: "HMAC", hash: "SHA-256" },
     false,
     ["sign"]
   );
+  return _cachedKey;
+}
+
+// Buat HMAC-SHA256 dari payload string menggunakan Web Crypto API
+async function buatSignature(payload: string): Promise<string> {
+  const encoder = new TextEncoder();
+  const key = await getHmacKey();
   const signature = await crypto.subtle.sign("HMAC", key, encoder.encode(payload));
   return Array.from(new Uint8Array(signature))
     .map((b) => b.toString(16).padStart(2, "0"))

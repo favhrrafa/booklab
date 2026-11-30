@@ -21,10 +21,13 @@ export async function ajukanPeminjaman(
   const errors: FormState["errors"] = {};
 
   const ruangId = parseInt(values.ruang_id, 10);
+
+  // Fetch ruang sekali di awal, dipakai ulang untuk validasi aktif & kapasitas
+  const ruang = !values.ruang_id || isNaN(ruangId) ? null : await getRuangById(ruangId);
+
   if (!values.ruang_id || isNaN(ruangId)) {
     errors.ruang_id = "Pilih ruang yang akan dipinjam.";
   } else {
-    const ruang = await getRuangById(ruangId);
     if (!ruang) errors.ruang_id = "Ruang tidak ditemukan.";
     else if (!ruang.aktif) errors.ruang_id = "Ruang ini sedang nonaktif dan tidak dapat dipinjam.";
   }
@@ -50,12 +53,10 @@ export async function ajukanPeminjaman(
   const jumlahOrang = parseInt(values.jumlah_orang, 10);
   if (!values.jumlah_orang || isNaN(jumlahOrang)) {
     errors.jumlah_orang = "Jumlah orang harus diisi dengan angka.";
-  } else if (!errors.ruang_id) {
-    const ruang = await getRuangById(ruangId);
-    if (ruang) {
-      const errJumlah = validasiJumlahOrang(jumlahOrang, ruang.kapasitas);
-      if (errJumlah) errors.jumlah_orang = errJumlah;
-    }
+  } else if (!errors.ruang_id && ruang) {
+    // Gunakan objek ruang yang sudah di-fetch, tidak perlu round-trip kedua
+    const errJumlah = validasiJumlahOrang(jumlahOrang, ruang.kapasitas);
+    if (errJumlah) errors.jumlah_orang = errJumlah;
   }
 
   if (!values.peminjam)  errors.peminjam  = "Nama peminjam harus diisi.";

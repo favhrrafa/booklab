@@ -401,3 +401,41 @@ end $$;
 -- 8. Uji RLS — akses tabel ruang via kunci publik harus berhasil (SELECT)
 --    GET https://<project>.supabase.co/rest/v1/ruang
 --    → Expected: data ruang dikembalikan
+
+-- ================================================================
+-- OPTIMASI PERFORMA
+-- Jalankan blok di bawah ini di SQL Editor Supabase.
+-- ================================================================
+
+-- ----------------------------------------------------------------
+-- A. Postgres function untuk toggle aktif ruang dalam satu query
+--    Menggantikan pola read-then-update yang butuh 2 round-trip.
+-- ----------------------------------------------------------------
+create or replace function toggle_ruang_aktif(ruang_id bigint)
+  returns void
+  language sql
+  security definer
+as $$
+  update ruang set aktif = not aktif where id = ruang_id;
+$$;
+
+-- ----------------------------------------------------------------
+-- B. Indexes untuk mempercepat query filter dan sort pada tabel
+--    peminjaman yang akan terus bertambah seiring waktu.
+-- ----------------------------------------------------------------
+
+-- Filter by status (WHERE status = '...') — dipakai hampir semua query
+create index if not exists idx_peminjaman_status
+  on peminjaman(status);
+
+-- Filter per ruang (WHERE ruang_id = ...) — jadwal per ruang + FK lookup
+create index if not exists idx_peminjaman_ruang_id
+  on peminjaman(ruang_id);
+
+-- Sort by tanggal (ORDER BY tanggal) — daftar jadwal
+create index if not exists idx_peminjaman_tanggal
+  on peminjaman(tanggal);
+
+-- Sort by dibuat DESC (ORDER BY dibuat DESC) — daftar permohonan admin
+create index if not exists idx_peminjaman_dibuat
+  on peminjaman(dibuat desc);
