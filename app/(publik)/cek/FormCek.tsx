@@ -8,6 +8,7 @@ import {
   Hash, User, TriangleAlert, Clock,
   CheckCircle2, XCircle, Search,
   Building2, CalendarDays, Timer, Users, FileText, Receipt,
+  History,
 } from "lucide-react";
 import { labelField, petunjukField, alert, tombol } from "@/lib/ui";
 
@@ -27,7 +28,6 @@ function formatTanggal(tanggal: string): string {
 }
 
 function formatWaktu(waktu: string): string {
-  // Potong detik jika ada (HH:MM:SS -> HH:MM)
   return waktu.slice(0, 5);
 }
 
@@ -43,6 +43,13 @@ export default function FormCek() {
   const [state, formAction, isPending] = useActionState(cekStatusPeminjaman, INITIAL);
 
   const values = state?.values ?? INITIAL.values;
+
+  // Hitung di client — new Date() tidak aman di Server Component
+  const sudahTerlaksana =
+    state?.found &&
+    state.status === "disetujui" &&
+    !!state.struk &&
+    state.struk.tanggal < new Date().toISOString().slice(0, 10);
 
   return (
     <div className="space-y-5">
@@ -104,12 +111,18 @@ export default function FormCek() {
             <div className="bg-white border border-slate-200 rounded-2xl shadow-[0_2px_8px_rgba(15,23,42,0.08)] overflow-hidden">
 
               {/* Header struk */}
-              <div className="bg-gradient-to-r from-teal-600 to-teal-700 px-5 py-4 text-white">
+              <div
+                className={`px-5 py-4 text-white bg-gradient-to-r ${
+                  sudahTerlaksana
+                    ? "from-slate-500 to-slate-600"
+                    : "from-teal-600 to-teal-700"
+                }`}
+              >
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2.5">
                     <Receipt size={18} aria-hidden />
                     <div>
-                      <p className="text-xs text-teal-100 font-medium uppercase tracking-wider">
+                      <p className={`text-xs font-medium uppercase tracking-wider ${sudahTerlaksana ? "text-slate-200" : "text-teal-100"}`}>
                         Bukti Pengajuan
                       </p>
                       <p className="text-lg font-bold leading-tight">
@@ -117,7 +130,15 @@ export default function FormCek() {
                       </p>
                     </div>
                   </div>
-                  <BadgeStatus status={state.status} />
+                  {/* Badge: tampilkan "Terlaksana" jika sudah lewat, selainnya badge status normal */}
+                  {sudahTerlaksana ? (
+                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-slate-100 text-slate-600 ring-1 ring-slate-300">
+                      <History size={11} strokeWidth={2.5} aria-hidden />
+                      Sudah Terlaksana
+                    </span>
+                  ) : (
+                    <BadgeStatus status={state.status} />
+                  )}
                 </div>
               </div>
 
@@ -212,7 +233,20 @@ export default function FormCek() {
 
               {/* Footer status */}
               <div className="px-5 py-4 border-t border-slate-100 bg-slate-50/60">
-                {state.status === "menunggu" && (
+                {/* Sudah terlaksana — prioritas tertinggi, tampil di atas kondisi lain */}
+                {sudahTerlaksana && (
+                  <div className="flex items-start gap-2.5 text-slate-600">
+                    <History size={15} className="flex-shrink-0 mt-0.5" aria-hidden />
+                    <div>
+                      <p className="text-sm font-semibold mb-0.5">Kegiatan sudah terlaksana</p>
+                      <p className="text-xs text-slate-500">
+                        Peminjaman ini telah disetujui dan tanggal pelaksanaannya sudah berlalu.
+                      </p>
+                    </div>
+                  </div>
+                )}
+
+                {!sudahTerlaksana && state.status === "menunggu" && (
                   <div className="flex items-start gap-2.5 text-amber-700">
                     <Clock size={15} className="flex-shrink-0 mt-0.5" aria-hidden />
                     <div>
@@ -224,7 +258,7 @@ export default function FormCek() {
                   </div>
                 )}
 
-                {state.status === "disetujui" && (
+                {!sudahTerlaksana && state.status === "disetujui" && (
                   <div className="flex items-start gap-2.5 text-emerald-700">
                     <CheckCircle2 size={15} className="flex-shrink-0 mt-0.5" aria-hidden />
                     <div>
