@@ -72,6 +72,18 @@ export interface CekState {
   alasan_tolak?: string | null;
   error?: string;
   values: { id: string; peminjam: string };
+  // Data struk lengkap (tersedia saat found = true)
+  struk?: {
+    id: number;
+    peminjam: string;
+    keperluan: string;
+    nama_ruang: string;
+    tanggal: string;
+    mulai: string;
+    selesai: string;
+    jumlah_orang: number;
+    dibuat: string;
+  };
 }
 
 export interface AdminActionState {

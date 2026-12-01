@@ -42,7 +42,14 @@ Buat file `.env.local` di akar proyek dan isi variabel berikut (**jangan tulis n
 | `ADMIN_PASSWORD` | Kata sandi login admin – **server only** |
 | `SESSION_SECRET` | Kunci untuk HMAC-SHA256 sesi cookie admin – **server only** |
 
-> Untuk pengujian lokal dengan data dummy (tanpa Supabase), variabel Supabase tidak diperlukan. `ADMIN_PASSWORD` default: `admin123`. `SESSION_SECRET` default: nilai hardcoded (ganti sebelum deploy).
+### Akses Admin (Demo / Pengujian)
+
+| Keterangan | Nilai |
+| :--- | :--- |
+| **URL halaman login** | `/login` |
+| **Password admin** | `adminkeren123` |
+
+Setelah login, Anda akan diarahkan ke `/admin` (dashboard permohonan) dan `/admin/ruang` (manajemen ruang).
 
 ---
 

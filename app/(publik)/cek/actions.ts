@@ -1,6 +1,6 @@
 "use server";
 
-import { getPeminjamanById } from "@/lib/db";
+import { getPeminjamanByIdDenganRuang } from "@/lib/db";
 import type { CekState } from "@/lib/types";
 
 export async function cekStatusPeminjaman(
@@ -20,11 +20,28 @@ export async function cekStatusPeminjaman(
     return { submitted: true, found: false, error: "Data tidak ditemukan. Periksa kembali ID dan nama Anda.", values };
   }
 
-  const data = await getPeminjamanById(id);
+  const data = await getPeminjamanByIdDenganRuang(id);
 
   if (!data || data.peminjam !== peminjamInput) {
     return { submitted: true, found: false, error: "Data tidak ditemukan. Periksa kembali ID dan nama Anda.", values };
   }
 
-  return { submitted: true, found: true, status: data.status, alasan_tolak: data.alasan_tolak, values };
+  return {
+    submitted: true,
+    found: true,
+    status: data.status,
+    alasan_tolak: data.alasan_tolak,
+    values,
+    struk: {
+      id: data.id,
+      peminjam: data.peminjam,
+      keperluan: data.keperluan,
+      nama_ruang: data.nama_ruang,
+      tanggal: data.tanggal,
+      mulai: data.mulai,
+      selesai: data.selesai,
+      jumlah_orang: data.jumlah_orang,
+      dibuat: data.dibuat,
+    },
+  };
 }

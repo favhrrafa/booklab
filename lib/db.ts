@@ -141,6 +141,26 @@ export async function getPeminjamanById(
   return data as Peminjaman;
 }
 
+/** Ambil satu peminjaman beserta nama ruang (untuk struk /cek) */
+export async function getPeminjamanByIdDenganRuang(
+  id: number
+): Promise<(Peminjaman & { nama_ruang: string }) | null> {
+  const { data, error } = await supabaseAdmin
+    .from("peminjaman")
+    .select("*, ruang(nama)")
+    .eq("id", id)
+    .single();
+  if (error) {
+    if (error.code === "PGRST116") return null;
+    throw new Error(`getPeminjamanByIdDenganRuang: ${error.message}`);
+  }
+  const p = data as unknown as Peminjaman & { ruang: { nama: string } | { nama: string }[] };
+  const namaRuang = Array.isArray(p.ruang)
+    ? (p.ruang[0]?.nama ?? `Ruang #${p.ruang_id}`)
+    : (p.ruang?.nama ?? `Ruang #${p.ruang_id}`);
+  return { ...p, nama_ruang: namaRuang };
+}
+
 /** Ambil jadwal disetujui semua ruang (publik — tanpa nama peminjam) */
 export async function getPeminjamanDisetujui(): Promise<Peminjaman[]> {
   const { data, error } = await supabaseAdmin
